@@ -1,12 +1,31 @@
-const http = require('http');
+const dns = require("dns");
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
+require("dotenv").config({ quiet: true });
+const mongoose = require("mongoose");
+const app = require("./app");
 
-const server = http.createServer((request, response) => {
+const {
+  HOST = "127.0.0.1",
+  PORT = 3005,
+  MONGO_URL = "mongodb://127.0.0.1:27017/library",
+} = process.env;
 
-    // Написать обработчик запроса:
-    // - Ответом на запрос `?hello=<name>` должна быть **строка** "Hello, <name>.", код ответа 200
-    // - Если параметр `hello` указан, но не передано `<name>`, то ответ **строка** "Enter a name", код ответа 400
-    // - Ответом на запрос `?users` должен быть **JSON** с содержимым файла `data/users.json`, код ответа 200
-    // - Если никакие параметры не переданы, то ответ **строка** "Hello, World!", код ответа 200
-    // - Если переданы какие-либо другие параметры, то пустой ответ, код ответа 500
+const start = async () => {
+  try {
+    await mongoose.connect(MONGO_URL);
+    console.log("MongoDB подключена");
 
-});
+    app.listen(PORT, HOST, (error) => {
+      if (error) {
+        console.error("Ошибка запуска сервера:", error.message);
+        process.exit(1);
+      }
+      console.log(`Сервер запущен: http://${HOST}:${PORT}`);
+    });
+  } catch (error) {
+    console.error("Ошибка подключения к MongoDB:", error.message);
+    process.exit(1);
+  }
+};
+
+start();
